@@ -151,7 +151,6 @@ def update_docs(path, model=None, provider=None):
     logger.info("Prompting user for README regeneration.")
     if Confirm.ask("Regenerate README with latest changes?"):
         logger.info("User confirmed README regeneration.")
-        config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
         generate_readme_file(cache, config, llm_config=llm_config, metadata=llm_metadata)
         duration = time.time() - start_time
         console.print(f"[bold green]Generated[/bold green] README.md in [white]{duration:.1f} secs[/white]")
