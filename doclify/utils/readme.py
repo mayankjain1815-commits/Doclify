@@ -45,18 +45,17 @@ def generate_readme_file(cache, config, llm_config: Optional[LLMConfig] = None, 
             final_readme = response.strip() if response else ""
 
             # --- ROBUST MARKDOWN CLEANING ---
-            # Sometimes LLMs wrap the markdown content again in ```markdown ... ``` 
-            # within the JSON field. Let's strip that.
+            # Sometimes LLMs wrap the whole README in a ```markdown ... ``` fence.
+            # Strip only that outer pair of fences: a non-greedy match would stop
+            # at the first inner code block (e.g. a ```bash snippet in Quick Start)
+            # and silently discard the rest of the document.
             final_readme = final_readme.strip()
-            if final_readme.startswith("```"):
-                # Use re to strip the wrapper but keep the content
-                inner_match = re.search(r'```(?:markdown|md)?\s*(.*?)\s*```', final_readme, re.DOTALL)
-                if inner_match:
-                    final_readme = inner_match.group(1).strip()
-                else:
-                    # Fallback strip
-                    final_readme = re.sub(r'^```[a-z]*\n?', '', final_readme)
-                    final_readme = re.sub(r'\n?```$', '', final_readme).strip()
+            lines = final_readme.splitlines()
+            if len(lines) >= 2:
+                opening = lines[0].strip()
+                closing = lines[-1].strip()
+                if re.fullmatch(r"```\s*(?:markdown|md)?\s*", opening, re.IGNORECASE) and closing == "```":
+                    final_readme = "\n".join(lines[1:-1]).strip()
         else:
             logger.warning("No summaries found in cache for README.")
             final_readme = "# Project Documentation\n\nNo summaries available."
