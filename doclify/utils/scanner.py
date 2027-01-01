@@ -34,7 +34,10 @@ def scan_repo(include: list = None, exclude: list = None):
             # Apply suffix filter
             if p.suffix in {".py", ".md", ".txt", ".ipynb"}:
                 # Apply include filter if defined
-                if not include_patterns or any(str_path == inc or str_path.startswith(inc) for inc in include_patterns):
+                if not include_patterns or any(
+                    str_path == inc or str_path.startswith(inc.rstrip("/") + "/")
+                    for inc in include_patterns
+                ):
                     files.append(str_path)
 
     return {
